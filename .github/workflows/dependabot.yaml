@@ -20,11 +20,16 @@ jobs:
       # Only the tooling (GitHub Actions and pre-commit hooks) is merged
       # automatically. Go module updates change the released binary, so they
       # are reviewed manually.
-      - name: Enable auto-merge for minor and patch updates
+      #
+      # The approval satisfies the ruleset that requires the most recent push
+      # to be approved by someone other than the pusher.
+      - name: Approve and enable auto-merge for minor and patch updates
         if: >-
           contains(fromJSON('["github-actions", "pre-commit"]'), steps.meta.outputs.package-ecosystem) &&
           contains(fromJSON('["version-update:semver-minor", "version-update:semver-patch"]'), steps.meta.outputs.update-type)
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: |
+          gh pr review --approve "$PR_URL"
+          gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
