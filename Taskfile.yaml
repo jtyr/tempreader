@@ -1,0 +1,88 @@
+version: "3"
+
+vars:
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null | sed 's/^v//' || echo 'dev'
+  LDFLAGS: -s -w -X github.com/jtyr/tempreader/v2/internal/version.Version={{.VERSION}}
+  PI_HOST: '{{.PI_HOST | default "root@raspberrypi"}}'
+  FAKE_ROOT: .tmp/w1
+
+tasks:
+  default:
+    desc: List the tasks
+    silent: true
+    cmds:
+      - task --list
+
+  build:
+    desc: Build the binary for this machine into bin/
+    cmds:
+      - go build -trimpath -ldflags '{{.LDFLAGS}}' -o bin/tempreader ./cmd/tempreader
+
+  build:pi:
+    desc: Build the binary for the Raspberry Pi Zero (ARMv6) into bin/
+    env:
+      CGO_ENABLED: "0"
+      GOOS: linux
+      GOARCH: arm
+      GOARM: "6"
+    cmds:
+      - go build -trimpath -ldflags '{{.LDFLAGS}}' -o bin/tempreader-linux-armv6 ./cmd/tempreader
+
+  test:
+    desc: Run the tests
+    cmds:
+      - go test -race -count=1 ./...
+
+  cover:
+    desc: Run the tests with the coverage report
+    cmds:
+      - go test -count=1 -coverprofile=coverage.out ./...
+      - go tool cover -func=coverage.out
+
+  lint:
+    desc: Run golangci-lint
+    cmds:
+      - golangci-lint run ./...
+
+  fmt:
+    desc: Format the Go code
+    cmds:
+      - golangci-lint fmt ./...
+
+  pre-commit:
+    desc: Run all pre-commit hooks on all files
+    cmds:
+      - pre-commit run --all-files
+
+  fake-sensors:
+    desc: Create a fake 1-Wire sysfs tree in .tmp/w1
+    cmds:
+      - mkdir --parents {{.FAKE_ROOT}}/28-0116213c40ee
+      - echo 23187 > {{.FAKE_ROOT}}/28-0116213c40ee/temperature
+
+  run:
+    desc: Run the server locally with the fake sensors
+    deps:
+      - fake-sensors
+    cmds:
+      - go run -ldflags '{{.LDFLAGS}}' ./cmd/tempreader -root {{.FAKE_ROOT}} -addr 127.0.0.1:8000 -debug
+
+  snapshot:
+    desc: Build the release artifacts (binaries, archives, deb packages) into dist/
+    cmds:
+      - goreleaser release --snapshot --clean
+
+  deploy:
+    desc: Build a snapshot deb package and install it on the Raspberry Pi (PI_HOST)
+    deps:
+      - snapshot
+    cmds:
+      # Dropbear has no SFTP server, so copy the file over a plain SSH pipe.
+      - ssh {{.PI_HOST}} 'cat > /tmp/tempreader.deb' < "$(ls dist/tempreader_*_linux_armv6.deb)"
+      - ssh {{.PI_HOST}} 'apt-get install --yes --allow-downgrades /tmp/tempreader.deb && rm /tmp/tempreader.deb'
+
+  clean:
+    desc: Remove the build artifacts
+    cmds:
+      - rm --recursive --force bin dist .tmp coverage.out

@@ -1,3 +1,11 @@
-TEMPREADER_ROOT=/sys/bus/w1/devices
-TEMPREADER_DEBUG=false
+# Configuration of the tempreader service. Flags passed on the command line
+# take precedence over these variables.
+
+# Port or ip:port for the HTTP server.
 TEMPREADER_ADDR=0.0.0.0:8000
+
+# Directory with the 1-Wire devices.
+TEMPREADER_ROOT=/sys/bus/w1/devices
+
+# Show more verbose output.
+TEMPREADER_DEBUG=false

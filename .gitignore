@@ -1,1 +1,4 @@
-tempreader
+/bin/
+/dist/
+/.tmp/
+/coverage.out

@@ -1,10 +1,30 @@
 [Unit]
-Description=RESTful API to read data from DS18B20 temperature sensors.
-After=network.target
+Description=RESTful API to read data from DS18B20 temperature sensors
+Documentation=https://github.com/jtyr/tempreader
+After=network-online.target
+Wants=network-online.target
 
 [Service]
-EnvironmentFile=/etc/default/tempreader
+EnvironmentFile=-/etc/default/tempreader
 ExecStart=/usr/bin/tempreader
+Restart=on-failure
+RestartSec=5s
+
+DynamicUser=yes
+StateDirectory=tempreader
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
 
 [Install]
-WantedBy=default.target
+WantedBy=multi-user.target
