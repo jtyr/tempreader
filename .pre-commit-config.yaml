@@ -48,11 +48,17 @@ repos:
   - repo: https://github.com/golangci/golangci-lint
     rev: v2.16.0
     hooks:
-      - id: golangci-lint
+      - id: golangci-lint-full
         name: Lint Go code
 
       - id: golangci-lint-fmt
         name: Format Go code
+
+  - repo: https://github.com/TekWizely/pre-commit-golang
+    rev: v1.0.0-rc.4
+    hooks:
+      - id: go-mod-tidy-repo
+        name: Tidy go.mod and go.sum
 
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.5.0
