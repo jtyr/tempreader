@@ -9,3 +9,26 @@ TEMPREADER_ROOT=/sys/bus/w1/devices
 
 # Show more verbose output.
 TEMPREADER_DEBUG=false
+
+# Sensor used by the sessions, the first one if empty.
+#TEMPREADER_SENSOR=28-0116213c40ee
+
+# How often the sensors are read.
+TEMPREADER_INTERVAL=1s
+
+# Directory with the profiles.
+TEMPREADER_PROFILES=/etc/tempreader/profiles
+
+# Ambient temperature in °C for the first cooling estimate. The estimate then
+# adapts to the measured cooling curve.
+TEMPREADER_AMBIENT=21
+
+# Address of the web app used in the notification links and buttons,
+# http://<hostname>:<port> if empty.
+#TEMPREADER_URL=https://tempreader.example.com
+
+# ntfy topic URL, notifications are disabled if empty.
+#TEMPREADER_NTFY_URL=https://ntfy.sh/mytopic
+
+# ntfy access token (keep this file readable by root only).
+#TEMPREADER_NTFY_TOKEN=

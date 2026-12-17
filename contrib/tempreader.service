@@ -1,5 +1,5 @@
 [Unit]
-Description=RESTful API to read data from DS18B20 temperature sensors
+Description=Temperature monitor for DS18B20 sensors
 Documentation=https://github.com/jtyr/tempreader
 After=network-online.target
 Wants=network-online.target

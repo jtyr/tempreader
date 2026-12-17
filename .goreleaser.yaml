@@ -35,7 +35,7 @@ nfpms:
     vendor: Jiri Tyr
     maintainer: Jiri Tyr <jiri.tyr@gmail.com>
     homepage: https://github.com/jtyr/tempreader
-    description: RESTful API to read data from DS18B20 temperature sensors.
+    description: Temperature monitor for DS18B20 sensors with profiles, a web app and notifications.
     license: MIT
     section: misc
     formats:
@@ -49,6 +49,9 @@ nfpms:
         type: config|noreplace
         file_info:
           mode: 0600
+      - src: contrib/profiles/*.yaml
+        dst: /etc/tempreader/profiles/
+        type: config|noreplace
     scripts:
       postinstall: contrib/deb/postinstall.sh
       preremove: contrib/deb/preremove.sh
