@@ -114,15 +114,14 @@ pre-commit install
 Commit messages follow [Conventional
 Commits](https://www.conventionalcommits.org/). PRs are squash-merged, so the
 PR title becomes the commit message and is validated in the PR checks. Each
-merge to `master` calculates the next version from the commits since the last
+merge to `main` calculates the next version from the commits since the last
 tag (`fix:` bumps the patch, `feat:` the minor and `!` the major version),
 tags it and publishes the release with [GoReleaser](https://goreleaser.com).
 Commits like `docs:` or `chore:` don't produce a release.
 
 [Dependabot](https://docs.github.com/en/code-security/dependabot) keeps the
-GitHub Actions, the pre-commit hooks and the Go modules up to date. Minor and
-patch updates of the Actions and the hooks are merged automatically once the
-PR checks pass.
+GitHub Actions, the pre-commit hooks and the Go modules up to date. It groups
+the minor and patch updates into one PR per ecosystem.
 
 ## License
 

@@ -6,7 +6,7 @@ updates:
     schedule:
       interval: weekly
     commit-message:
-      prefix: ci
+      prefix: chore
       include: scope
     groups:
       github-actions:
@@ -32,5 +32,10 @@ updates:
     schedule:
       interval: weekly
     commit-message:
-      prefix: fix
+      prefix: chore
       include: scope
+    groups:
+      gomod:
+        update-types:
+          - minor
+          - patch
