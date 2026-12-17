@@ -48,8 +48,13 @@ repos:
   - repo: https://github.com/golangci/golangci-lint
     rev: v2.16.0
     hooks:
-      - id: golangci-lint-full
+      # Report only the issues introduced on the branch, so the hook works
+      # both locally and in the pre-commit Action of the PR workflow (the
+      # hook's default HEAD would check only the uncommitted changes).
+      - id: golangci-lint
         name: Lint Go code
+        args:
+          - --new-from-rev=origin/main
 
       - id: golangci-lint-fmt
         name: Format Go code
@@ -59,6 +64,11 @@ repos:
     hooks:
       - id: go-mod-tidy-repo
         name: Tidy go.mod and go.sum
+
+      - id: go-test-repo-mod
+        name: Run Go tests
+        args:
+          - -race
 
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.5.0
