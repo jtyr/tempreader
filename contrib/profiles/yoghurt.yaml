@@ -1,0 +1,35 @@
+# Heat the milk to kill the bacteria and change the proteins for a thicker
+# yoghurt, hold it hot, then cool it down for the culture.
+name: Yoghurt
+description: Heat the milk, hold it hot, then cool it for the culture.
+stages:
+  - name: Heat up
+    type: reach
+    target: 82
+    alerts:
+      - above: 87
+        message: Too hot, risk of boiling over.
+        priority: urgent
+
+  - name: Hold
+    type: hold
+    min: 82
+    max: 85
+    duration: 30m
+    hysteresis: 0.3
+    onExit: continue
+    alerts:
+      - below: 82
+        message: Too cold, turn the heat up.
+      - above: 85
+        message: Too hot, turn the heat down.
+      - remaining: 5m
+        message: 5 minutes of holding left.
+        priority: default
+
+  - name: Cool down
+    type: reach
+    target: 45
+    alerts:
+      - at: 47
+        message: Get the culture ready.
