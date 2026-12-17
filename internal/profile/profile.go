@@ -411,9 +411,9 @@ func (p *Profile) Prepare() *Profile {
 func Threshold(target float64) *Profile {
 	return &Profile{
 		ID:   "threshold",
-		Name: "Reach " + FormatTemp(target) + " °C",
+		Name: "Threshold " + FormatTemp(target) + " °C",
 		Stages: []Stage{{
-			Name:    "Reach " + FormatTemp(target) + " °C",
+			Name:    "Reach",
 			Type:    Reach,
 			Target:  &target,
 			Advance: AdvanceAuto,

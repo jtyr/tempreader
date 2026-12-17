@@ -134,7 +134,7 @@ func TestManagerResume(t *testing.T) {
 	}
 
 	// A new session replaces the stopped one.
-	if v, err := m2.Start(StartRequest{Threshold: new(40.0)}); err != nil || v.Profile.Name != "Reach 40 °C" {
+	if v, err := m2.Start(StartRequest{Threshold: new(40.0)}); err != nil || v.Profile.Name != "Threshold 40 °C" {
 		t.Errorf("threshold session: %v", err)
 	}
 }
