@@ -217,7 +217,8 @@ task run           # run the server locally with a fake sensor and the
                    # .tmp/w1/28-0116213c40ee/temperature
 task build:pi      # build the binary for the Raspberry Pi Zero
 task snapshot      # build the release artifacts into dist/
-task deploy        # install a snapshot deb on the Pi (PI_HOST=root@raspberrypi)
+task deploy        # install a snapshot deb on the Pi (PI_HOST=root@raspberrypi,
+                   # can be set in .env)
 ```
 
 Install the [pre-commit](https://pre-commit.com) hooks, including the commit

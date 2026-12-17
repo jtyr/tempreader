@@ -1,5 +1,9 @@
 version: "3"
 
+# Local settings such as PI_HOST=root@<host> can be kept in the ignored .env.
+dotenv:
+  - .env
+
 vars:
   VERSION:
     sh: git describe --tags --always --dirty 2>/dev/null | sed 's/^v//' || echo 'dev'
