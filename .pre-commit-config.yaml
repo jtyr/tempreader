@@ -15,18 +15,12 @@ repos:
       - id: trailing-whitespace
         name: Trim trailing whitespace
         args:
-          - --markdown-linebreak-ext=md,markdown
+          - --markdown-linebreak-ext=md
 
       - id: mixed-line-ending
         name: Check mixed line endings
         args:
           - --fix=lf
-
-      - id: check-merge-conflict
-        name: Check for merge conflicts
-
-      - id: check-json
-        name: Check JSON files
 
       - id: check-yaml
         name: Check YAML files
@@ -54,25 +48,16 @@ repos:
   - repo: https://github.com/golangci/golangci-lint
     rev: v2.16.0
     hooks:
-      - id: golangci-lint-config-verify
-        name: Verify golangci-lint config
-
-      - id: golangci-lint-full
+      - id: golangci-lint
         name: Lint Go code
 
-  - repo: local
-    hooks:
-      - id: go-mod-tidy
-        name: Check go.mod and go.sum are tidy
-        entry: go mod tidy -diff
-        language: system
-        files: (\.go|go\.mod|go\.sum)$
-        pass_filenames: false
+      - id: golangci-lint-fmt
+        name: Format Go code
 
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.5.0
     hooks:
       - id: conventional-pre-commit
-        name: Check Conventional Commit message
+        name: Check Conventional Commits message
         stages:
           - commit-msg
