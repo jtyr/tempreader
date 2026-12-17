@@ -26,7 +26,7 @@ func newServer(t *testing.T) *httptest.Server {
 	r := sensor.New(root)
 	r.RetryDelay = time.Millisecond
 
-	srv := httptest.NewServer(api.New(r, slog.New(slog.NewTextHandler(io.Discard, nil))))
+	srv := httptest.NewServer(api.New(r, api.Options{}, slog.New(slog.NewTextHandler(io.Discard, nil))))
 	t.Cleanup(srv.Close)
 
 	return srv
