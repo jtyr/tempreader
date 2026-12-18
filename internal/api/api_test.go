@@ -20,6 +20,8 @@ func newServer(t *testing.T) *httptest.Server {
 
 	root := sensortest.Dir(t)
 	sensortest.SetTemperature(t, root, "28-0116213c40ee", 23187)
+	sensortest.SetAttr(t, root, "28-0116213c40ee", "resolution", "12")
+	sensortest.SetAttr(t, root, "28-0116213c40ee", "ext_power", "1")
 	sensortest.SetW1Slave(t, root, "28-03168bf4edff", 25335, true)
 	sensortest.SetW1Slave(t, root, "28-000005e2fdc3", 24750, false)
 
@@ -74,6 +76,7 @@ func TestV2Sensors(t *testing.T) {
 	var got struct {
 		Sensors []struct {
 			ID    string   `json:"id"`
+			Type  string   `json:"type"`
 			Temp  *float64 `json:"temp"`
 			Error string   `json:"error"`
 		} `json:"sensors"`
@@ -87,23 +90,33 @@ func TestV2Sensors(t *testing.T) {
 		t.Fatalf("got %d sensors, want 3", len(got.Sensors))
 	}
 
-	if s := got.Sensors[0]; s.Error == "" || s.Temp != nil {
+	if s := got.Sensors[0]; s.Error == "" || s.Temp != nil || s.Type != "DS18B20" {
 		t.Errorf("sensor with bad CRC = %+v, want an error", s)
 	}
 
-	if s := got.Sensors[1]; s.Temp == nil || *s.Temp != 23.187 {
+	if s := got.Sensors[1]; s.Temp == nil || *s.Temp != 23.187 || s.Type != "DS18B20" {
 		t.Errorf("sensor = %+v, want temp 23.187", s)
 	}
 
 	_, body = get(t, srv.URL+"/api/v2/sensors/28-0116213c40ee")
 
-	var rd sensor.Reading
-	if err := json.Unmarshal([]byte(body), &rd); err != nil {
+	var one struct {
+		ID   string    `json:"id"`
+		Temp float64   `json:"temp"`
+		Time time.Time `json:"time"`
+		sensor.Info
+	}
+	if err := json.Unmarshal([]byte(body), &one); err != nil {
 		t.Fatal(err)
 	}
 
-	if rd.ID != "28-0116213c40ee" || rd.Temp != 23.187 || rd.Time.IsZero() {
-		t.Errorf("reading = %+v", rd)
+	want := sensor.Info{Type: "DS18B20", Interface: "1-Wire", Range: [2]float64{-55, 125}, Accuracy: 0.5, Resolution: 0.0625, Power: "external"}
+	if one.ID != "28-0116213c40ee" || one.Temp != 23.187 || one.Time.IsZero() || one.Info != want {
+		t.Errorf("sensor = %s", body)
+	}
+
+	if !strings.HasPrefix(body, `{"id":"28-0116213c40ee","type":"DS18B20","interface":"1-Wire","range":[-55,125],"accuracy":0.5,"resolution":0.0625,"power":"external","temp":23.187,`) {
+		t.Errorf("unexpected field order: %s", body)
 	}
 }
 

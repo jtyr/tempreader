@@ -159,3 +159,67 @@ func TestReadContextCancelled(t *testing.T) {
 		t.Errorf("Read() error = %v, want %v", err, context.Canceled)
 	}
 }
+
+func TestInfo(t *testing.T) {
+	root := sensortest.Dir(t)
+	sensortest.SetTemperature(t, root, id1, 23187)
+	sensortest.SetAttr(t, root, id1, "resolution", "12")
+	sensortest.SetAttr(t, root, id1, "ext_power", "1")
+	sensortest.SetW1Slave(t, root, id2, 24750, true)
+	sensortest.SetAttr(t, root, id2, "resolution", "9")
+	sensortest.SetAttr(t, root, id2, "ext_power", "0")
+
+	r := newReader(root)
+
+	tests := []struct {
+		id   string
+		want sensor.Info
+	}{
+		{id1, sensor.Info{Type: "DS18B20", Interface: "1-Wire", Range: [2]float64{-55, 125}, Accuracy: 0.5, Resolution: 0.0625, Power: "external"}},
+		{id2, sensor.Info{Type: "DS18B20", Interface: "1-Wire", Range: [2]float64{-55, 125}, Accuracy: 0.5, Resolution: 0.5, Power: "parasitic"}},
+	}
+
+	for _, tt := range tests {
+		got, err := r.Info(tt.id)
+		if err != nil {
+			t.Fatalf("Info(%s): %v", tt.id, err)
+		}
+
+		if got != tt.want {
+			t.Errorf("Info(%s) = %+v, want %+v", tt.id, got, tt.want)
+		}
+	}
+
+	// The result is cached: the driver is not asked again.
+	sensortest.SetAttr(t, root, id1, "resolution", "10")
+
+	if got, _ := r.Info(id1); got.Resolution != 0.0625 {
+		t.Errorf("cached resolution = %v, want 0.0625", got.Resolution)
+	}
+}
+
+func TestInfoWithoutAttributes(t *testing.T) {
+	root := sensortest.Dir(t)
+	sensortest.SetW1Slave(t, root, id1, 24750, true)
+
+	got, err := newReader(root).Info(id1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got.Type != "DS18B20" || got.Resolution != 0 || got.Power != "" {
+		t.Errorf("Info = %+v, want the type without the configuration", got)
+	}
+}
+
+func TestInfoErrors(t *testing.T) {
+	r := newReader(sensortest.Dir(t))
+
+	if _, err := r.Info("nonsense"); !errors.Is(err, sensor.ErrInvalidID) {
+		t.Errorf("invalid ID: err = %v, want ErrInvalidID", err)
+	}
+
+	if _, err := r.Info(id1); !errors.Is(err, sensor.ErrNotFound) {
+		t.Errorf("missing sensor: err = %v, want ErrNotFound", err)
+	}
+}

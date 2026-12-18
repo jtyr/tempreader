@@ -42,6 +42,28 @@ var (
 // idPattern matches the DS18B20 family (28) followed by a 48-bit serial.
 var idPattern = regexp.MustCompile(`^28-[0-9a-f]{12}$`)
 
+// Info describes a sensor: its type from the 1-Wire family code, the
+// datasheet values and its configuration read from the driver.
+type Info struct {
+	// Type is the name of the chip (e.g. DS18B20).
+	Type string `json:"type"`
+	// Interface is the bus the sensor is connected to.
+	Interface string `json:"interface"`
+	// Range is the measurement range in °C.
+	Range [2]float64 `json:"range"`
+	// Accuracy is the datasheet accuracy in °C (±).
+	Accuracy float64 `json:"accuracy"`
+	// Resolution is the configured resolution in °C.
+	Resolution float64 `json:"resolution,omitempty"`
+	// Power is how the sensor is powered: external or parasitic.
+	Power string `json:"power,omitempty"`
+}
+
+// families maps the 1-Wire family codes to the datasheet values.
+var families = map[string]Info{
+	"28": {Type: "DS18B20", Interface: "1-Wire", Range: [2]float64{-55, 125}, Accuracy: 0.5},
+}
+
 // Reading is one temperature measurement.
 type Reading struct {
 	ID   string    `json:"id"`
@@ -67,6 +89,7 @@ type Reader struct {
 	now  func() time.Time
 	mu   sync.Mutex
 	last map[string]float64
+	info map[string]Info
 }
 
 // New returns a Reader for the given sysfs root.
@@ -78,6 +101,7 @@ func New(root string) *Reader {
 		MaxJump:    2,
 		now:        time.Now,
 		last:       map[string]float64{},
+		info:       map[string]Info{},
 	}
 }
 
@@ -157,6 +181,65 @@ func (r *Reader) Read(ctx context.Context, id string) (Reading, error) {
 
 		return Reading{ID: id, Temp: temp, Time: r.now()}, nil
 	}
+}
+
+// Info returns the description of the sensor. The driver talks to the
+// sensor to get its configuration, so the result is cached.
+func (r *Reader) Info(id string) (Info, error) {
+	if !ValidID(id) {
+		return Info{}, ErrInvalidID
+	}
+
+	r.mu.Lock()
+	info, ok := r.info[id]
+	r.mu.Unlock()
+
+	if ok {
+		return info, nil
+	}
+
+	dir := filepath.Join(r.Root, id)
+	if _, err := os.Stat(dir); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return Info{}, ErrNotFound
+		}
+
+		return Info{}, err
+	}
+
+	info = families[id[:2]]
+	complete := true
+
+	// The attributes are missing on old kernels and fail when the sensor
+	// does not respond: cache the result only when they could be read.
+	if bits, err := readInt(dir, "resolution"); err == nil && bits >= 9 && bits <= 12 {
+		info.Resolution = 0.5 / float64(int(1)<<(bits-9))
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		complete = false
+	}
+
+	if ext, err := readInt(dir, "ext_power"); err == nil {
+		info.Power = map[bool]string{true: "external", false: "parasitic"}[ext == 1]
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		complete = false
+	}
+
+	if complete {
+		r.mu.Lock()
+		r.info[id] = info
+		r.mu.Unlock()
+	}
+
+	return info, nil
+}
+
+func readInt(dir, name string) (int, error) {
+	data, err := os.ReadFile(filepath.Join(dir, name)) //nolint:gosec // dir is built from a validated sensor ID
+	if err != nil {
+		return 0, err
+	}
+
+	return strconv.Atoi(strings.TrimSpace(string(data)))
 }
 
 // suspicious reports whether a power-on reset value should be read again:

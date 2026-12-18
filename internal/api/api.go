@@ -23,6 +23,7 @@ import (
 type SensorReader interface {
 	List() ([]string, error)
 	Read(ctx context.Context, id string) (sensor.Reading, error)
+	Info(id string) (sensor.Info, error)
 }
 
 // Profiles provides the profiles.
@@ -297,7 +298,8 @@ func (a *API) info(w http.ResponseWriter, _ *http.Request) {
 }
 
 type sensorStatus struct {
-	ID    string     `json:"id"`
+	ID string `json:"id"`
+	*sensor.Info
 	Temp  *float64   `json:"temp,omitempty"`
 	Time  *time.Time `json:"time,omitempty"`
 	Error string     `json:"error,omitempty"`
@@ -319,6 +321,10 @@ func (a *API) v2List(w http.ResponseWriter, r *http.Request) {
 	for _, id := range ids {
 		s := sensorStatus{ID: id}
 
+		if info, err := a.sensors.Info(id); err == nil {
+			s.Info = &info
+		}
+
 		rd, err := a.sensors.Read(r.Context(), id)
 		if err != nil {
 			s.Error = err.Error()
@@ -333,13 +339,21 @@ func (a *API) v2List(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) v2Sensor(w http.ResponseWriter, r *http.Request) {
-	rd, err := a.sensors.Read(r.Context(), r.PathValue("id"))
+	id := r.PathValue("id")
+
+	rd, err := a.sensors.Read(r.Context(), id)
 	if err != nil {
 		a.error(w, err)
 		return
 	}
 
-	writeJSON(w, http.StatusOK, rd)
+	s := sensorStatus{ID: id, Temp: &rd.Temp, Time: &rd.Time}
+
+	if info, err := a.sensors.Info(id); err == nil {
+		s.Info = &info
+	}
+
+	writeJSON(w, http.StatusOK, s)
 }
 
 var errInvalidBody = errors.New("invalid request body")

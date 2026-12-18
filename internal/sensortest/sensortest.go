@@ -34,6 +34,12 @@ func SetW1Slave(t testing.TB, root, id string, milli int, crcOK bool) {
 		"73 01 4b 46 7f ff 0c 10 85 : crc=85 %s\n73 01 4b 46 7f ff 0c 10 85 t=%d\n", crc, milli))
 }
 
+// SetAttr writes a driver attribute (e.g. resolution or ext_power).
+func SetAttr(t testing.TB, root, id, name, value string) {
+	t.Helper()
+	write(t, root, id, name, value+"\n")
+}
+
 func write(t testing.TB, root, id, name, content string) {
 	t.Helper()
 

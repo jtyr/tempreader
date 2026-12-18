@@ -155,8 +155,8 @@ phone can reach the Pi.
 | Method   | Path                      | Description                                                    |
 | -------- | ------------------------- | -------------------------------------------------------------- |
 | `GET`    | `/api/v2/info`            | Server version                                                 |
-| `GET`    | `/api/v2/sensors`         | All sensors with their current readings                        |
-| `GET`    | `/api/v2/sensors/:id`     | Current reading of one sensor                                  |
+| `GET`    | `/api/v2/sensors`         | All sensors with their details and current readings            |
+| `GET`    | `/api/v2/sensors/:id`     | Details and current reading of one sensor                      |
 | `GET`    | `/api/v2/profiles`        | All profiles (invalid ones with the error)                     |
 | `GET`    | `/api/v2/profiles/:id`    | One profile                                                    |
 | `GET`    | `/api/v2/session`         | The session with the estimates and the log                     |
@@ -169,11 +169,24 @@ phone can reach the Pi.
 
 ```bash
 $ curl http://raspberrypi:8000/api/v2/sensors
-{"sensors":[{"id":"28-0116213c40ee","temp":22.812,"time":"2026-12-16T22:24:44.563Z"}]}
+{"sensors":[{"id":"28-0116213c40ee","type":"DS18B20","interface":"1-Wire","range":[-55,125],"accuracy":0.5,"resolution":0.0625,"power":"external","temp":22.812,"time":"2026-12-16T22:24:44.563Z"}]}
 
 $ curl http://raspberrypi:8000/api/v2/sensors/28-0116213c40ee
-{"id":"28-0116213c40ee","temp":22.875,"time":"2026-12-16T22:24:45.120Z"}
+{"id":"28-0116213c40ee","type":"DS18B20","interface":"1-Wire","range":[-55,125],"accuracy":0.5,"resolution":0.0625,"power":"external","temp":22.875,"time":"2026-12-16T22:24:45.120Z"}
 ```
+
+The sensor details are:
+
+- `type`: the chip, given by the 1-Wire family code.
+- `interface`: the bus the sensor is connected to.
+- `range` and `accuracy`: the measurement range and the accuracy (±) in °C
+  from the datasheet.
+- `resolution`: the configured resolution in °C (0.0625 °C for 12 bits).
+- `power`: `external`, or `parasitic` when the sensor is powered from the
+  data line.
+
+The `resolution` and `power` are read from the kernel driver and are missing
+on old kernels.
 
 Errors are returned with an appropriate HTTP status code (e.g. `400` for an
 invalid request, `404` for an unknown sensor or profile, `409` when a session

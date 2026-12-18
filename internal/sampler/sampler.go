@@ -17,6 +17,7 @@ import (
 type Reader interface {
 	List() ([]string, error)
 	Read(ctx context.Context, id string) (sensor.Reading, error)
+	Info(id string) (sensor.Info, error)
 }
 
 type latest struct {
@@ -139,6 +140,11 @@ func (s *Sampler) Read(ctx context.Context, id string) (sensor.Reading, error) {
 	}
 
 	return s.reader.Read(ctx, id)
+}
+
+// Info returns the description of the sensor.
+func (s *Sampler) Info(id string) (sensor.Info, error) {
+	return s.reader.Info(id)
 }
 
 // Latest returns the latest successful reading of the sensor, if any.
