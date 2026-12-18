@@ -1,0 +1,21 @@
+# Green tea: heat the water to 80 °C, then confirm when the leaves are in to
+# start the steeping timer.
+name: Green tea
+description: Water at 80 °C, steeped for 3 minutes.
+stages:
+  - name: Heat up
+    type: reach
+    target: 80
+    advance: manual
+    alerts:
+      - above: 85
+        message: Too hot, let it cool down to 80 °C.
+        priority: default
+
+  - name: Steep
+    type: timer
+    duration: 3m
+    alerts:
+      - remaining: 30s
+        message: 30 seconds left.
+        priority: default

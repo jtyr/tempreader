@@ -1,0 +1,79 @@
+default_install_hook_types:
+  - pre-commit
+  - commit-msg
+
+default_stages:
+  - pre-commit
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+        name: Fix end of files
+
+      - id: trailing-whitespace
+        name: Trim trailing whitespace
+        args:
+          - --markdown-linebreak-ext=md
+
+      - id: mixed-line-ending
+        name: Check mixed line endings
+        args:
+          - --fix=lf
+
+      - id: check-yaml
+        name: Check YAML files
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        name: Lint YAML files
+        args:
+          - --strict
+
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.50.1
+    hooks:
+      - id: markdownlint
+        name: Lint Markdown files
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+        name: Lint shell scripts
+
+  - repo: https://github.com/golangci/golangci-lint
+    rev: v2.16.0
+    hooks:
+      # Report only the issues introduced on the branch, so the hook works
+      # both locally and in the pre-commit Action of the PR workflow (the
+      # hook's default HEAD would check only the uncommitted changes).
+      - id: golangci-lint
+        name: Lint Go code
+        args:
+          - --new-from-rev=origin/main
+
+      - id: golangci-lint-fmt
+        name: Format Go code
+
+  - repo: https://github.com/TekWizely/pre-commit-golang
+    rev: v1.0.0-rc.4
+    hooks:
+      - id: go-mod-tidy-repo
+        name: Tidy go.mod and go.sum
+
+      - id: go-test-repo-mod
+        name: Run Go tests
+        args:
+          - -race
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        name: Check Conventional Commits message
+        stages:
+          - commit-msg

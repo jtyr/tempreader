@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Temp Reader</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><rect x="6" y="1" width="6" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="4" fill="var(--acc)"/><rect x="8" y="7" width="2" height="8" fill="var(--acc)"/></svg>Temp Reader</div>
+  <div class="live" id="live"><span class="dot"></span><span id="livetext">Connecting…</span></div>
+</div></header>
+
+<main class="wrap">
+  <section id="start" hidden>
+    <div class="title">
+      <div><h1>Start a session</h1><p id="starttemp">Waiting for the sensor…</p></div>
+      <div class="actions"><button id="back" hidden>Back to the last session</button></div>
+    </div>
+    <div class="startgrid">
+      <div class="card">
+        <h2>Profiles</h2>
+        <ul class="profiles" id="profiles"><li class="mute">Loading…</li></ul>
+      </div>
+      <form class="card quick" id="quick">
+        <h2>Quick threshold</h2>
+        <p class="mute">Alert once the temperature reaches a value, heating or cooling.</p>
+        <label for="threshold">Target in °C</label>
+        <div class="row"><input id="threshold" type="number" inputmode="decimal" step="0.5" min="-55" max="125" required placeholder="45"><button type="submit" class="go">Start</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="run" hidden>
+    <div class="title">
+      <div><h1 id="pname"></h1><p id="pdesc"></p></div>
+      <div class="actions">
+        <button id="ack" class="warn" hidden>Acknowledge</button>
+        <button id="next"></button>
+        <button id="stop" class="stop">Stop</button>
+        <button id="new" class="go" hidden>New session</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="hero card">
+        <span class="chip" id="chip"></span>
+        <div class="temp"><b id="temp">--.-</b><span>°C</span></div>
+        <p class="trend" id="trend"></p>
+        <div class="focus" id="focus"></div>
+        <dl id="facts"></dl>
+      </div>
+      <div class="chart card">
+        <h2>Progress</h2>
+        <p class="cap">Measured temperature by stage, with the forecast dashed to the expected finish.</p>
+        <svg id="c" role="img" aria-label="Temperature chart"></svg>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <div class="events card">
+        <h2>Log</h2>
+        <ol id="events"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+</body>
+</html>
